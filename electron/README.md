@@ -1,81 +1,22 @@
-# New API Electron Desktop App
+# Sakura-API 桌面应用
 
-This directory contains the Electron wrapper for New API, providing a native desktop application with system tray support for Windows, macOS, and Linux.
+Electron 桌面应用在本地运行 Sakura-API 网关，并在窗口及系统托盘提供管理入口。它使用与服务端相同的 Web 控制台。
 
-## Prerequisites
+## Windows 安装包
 
-### 1. Go Binary (Required)
-The Electron app requires the compiled Go binary to function. You have two options:
+在 GitHub Actions 手动运行 **Build Electron App**，在成功的运行中下载 `windows-desktop-installers`。该产物包含 NSIS 安装程序和便携版。发布时后端可执行文件及项目和第三方许可证会随应用打包。
 
-**Option A: Use existing binary (without Go installed)**
-```bash
-# If you have a pre-built binary (e.g., new-api-macos)
-cp ../new-api-macos ../new-api
-```
+## 本地开发
 
-**Option B: Build from source (requires Go)**
-TODO
+安装 Go、Bun 和 Node.js。在仓库根目录执行 `make dev`，再到 `electron/` 执行以下命令：
 
-### 2. Electron Dependencies
-```bash
-cd electron
-npm install
-```
-
-## Development
-
-Start the backend, the frontend, and Electron in separate terminals:
-```bash
-# Repository root
-go run main.go
-
-# Repository root
-make dev-web
-
-# electron/
+```sh
+npm ci
 npm run dev-app
 ```
 
-This will:
-- Use the Go backend on port 3000
-- Use the Rsbuild frontend development server on port 5173
-- Open an Electron window with DevTools enabled
-- Create a system tray icon (menu bar on macOS)
-- Store database in `../data/new-api.db`
+桌面开发窗口连接 `http://127.0.0.1:5173`。打包前从 `electron/` 执行 `bash build.sh`，脚本会构建 Web、生成当前平台的 `sakura-api`（Windows 为 `sakura-api.exe`），再调用 Electron Builder。产物在 `electron/dist/`。
 
-## Building for Production
+## 数据与日志
 
-### Quick Build
-```bash
-# From electron/, build the frontend, Go binary, and desktop package
-./build.sh
-
-# Or package an existing binary for the current platform
-npm run build
-
-# Platform-specific builds
-npm run build:mac    # Creates .dmg and .zip
-npm run build:win    # Creates .exe installer
-npm run build:linux  # Creates .AppImage and .deb
-```
-
-### Build Output
-- Built applications are in `electron/dist/`
-- macOS: `.dmg` (installer) and `.zip` (portable)
-- Windows: `.exe` (installer) and portable exe
-- Linux: `.AppImage` and `.deb`
-
-## Configuration
-
-### Port
-Default port is 3000. To change, edit `main.js`:
-```javascript
-const PORT = 3000; // Change to desired port
-```
-
-### Database Location
-- **Development**: `../data/new-api.db` (project directory)
-- **Production**:
-  - macOS: `~/Library/Application Support/New API/data/`
-  - Windows: `%APPDATA%/New API/data/`
-  - Linux: `~/.config/New API/data/`
+桌面数据位于应用 `userData` 路径下。升级时会检查旧版数据目录，并在找到既有数据库时沿用该目录。升级前请先备份数据。运行日志与崩溃信息可用于定位端口占用、数据库打开失败等启动问题。提交报告前请清理凭据。

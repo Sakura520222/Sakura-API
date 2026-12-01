@@ -1,12 +1,12 @@
-# AGENTS.md — API 聚合网关开发规范
+# AGENTS.md — Sakura-API 开发规范
 
-本项目基于 QuantumNous 维护的 [new-api](https://github.com/QuantumNous/new-api)，由 [Sakura520222/new-api](https://github.com/Sakura520222/new-api) 独立维护，发展为自有的 API 聚合网关。项目覆盖多模型接入、统一协议转发、渠道和密钥管理、鉴权、限流、用量统计、计费与管理控制台。
+Sakura-API 是由 Sakura520222 独立维护的 API 聚合网关，源自 QuantumNous 的 [New API](https://github.com/QuantumNous/new-api)。项目覆盖多模型接入、统一协议转发、渠道和密钥管理、鉴权、限流、用量统计、计费与管理控制台。
 
 ## 项目维护
 
 - `origin` 指向本 Fork，`upstream` 指向 `QuantumNous/new-api`。处理议题、PR 和发布前先确认目标仓库与分支。本仓库独立维护路线和发布节奏。引入上游变更时先审查差异，按需整合，并验证本仓库扩展与现有部署的兼容性。
-- 保留现有 `new-api` 与 `QuantumNous` 的标识、品牌、署名和元数据。按声明保留原项目的可见链接和 `Frontend design and development by New API contributors.` 署名，并准确标明本 Fork 的修改。[LICENSE](LICENSE)、[NOTICE](NOTICE)、[第三方许可声明](THIRD-PARTY-LICENSES.md)
-- 产品命名、部署域名与发行方案由维护者确定。变更公开 API、配置、数据结构或插件契约时，评估已有客户端与部署的升级路径，记录有意引入的兼容性变化。
+- 产品名称统一为 `Sakura-API`。按声明保留原项目的可见链接和 `Frontend design and development by New API contributors.` 署名，并准确标明本 Fork 的修改。[LICENSE](LICENSE)、[NOTICE](NOTICE)、[第三方许可声明](THIRD-PARTY-LICENSES.md)
+- 发行仓库、部署域名与发布节奏由维护者确定。变更公开 API、配置、数据结构或插件契约时，评估已有客户端与部署的升级路径，记录有意引入的兼容性变化。
 - 只处理任务范围内的改动，保留工作区已有修改与部署配置。按用户授权提交、推送、合并、发布或部署，交付时说明实际完成的步骤和验证结果。
 
 ## 开工前阅读

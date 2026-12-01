@@ -1,4 +1,4 @@
-# 用户鉴权与登录会话
+# Sakura-API 用户鉴权与登录会话
 
 面板鉴权采用短期 Access Token、HttpOnly Refresh Cookie 与服务端登录会话控制面的组合。面板请求不再依赖 Gin session，也不再要求 `New-Api-User` 请求头。
 

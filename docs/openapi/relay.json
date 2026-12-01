@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "AI模型接口",
-    "description": "",
+    "title": "Sakura-API 模型转发接口",
+    "description": "Sakura-API 对接上游模型服务的网关接口。",
     "version": "1.0.0"
   },
   "tags": [

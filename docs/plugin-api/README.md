@@ -1,8 +1,8 @@
-# Plugin API
+# Sakura-API 任务插件
 
-The plugin API v1 documents moved to the [`pluginkit`](../../pluginkit/) module:
+Sakura-API 沿用 New API 的任务插件 API v1。插件由 [`pluginkit`](../../pluginkit/) 加载和执行。开发时从生命周期和清单契约开始。
 
-- [README.md](../../pluginkit/README.md): overview of task plugins
-- [v1.md](../../pluginkit/v1.md): the API v1 reference
-- [v1.schema.json](../../pluginkit/v1.schema.json): JSON Schema of the manifest
-- [v1.d.ts](../../pluginkit/v1.d.ts): TypeScript declarations
+- [任务插件开发概览](../../pluginkit/README.md)
+- [API v1 参考](../../pluginkit/v1.md)
+- [清单 JSON Schema](../../pluginkit/v1.schema.json)
+- [TypeScript 类型声明](../../pluginkit/v1.d.ts)

@@ -1,5 +1,6 @@
 .github
 .git
+.codegraph
 *.md
 .vscode
 .gitignore
