@@ -78,7 +78,7 @@ jobs:
           - target: linux-arm64
             runner: ubuntu-24.04-arm
           - target: darwin-arm64
-            runner: macos-15
+            runner: ubuntu-24.04-arm
           - target: windows-amd64
             runner: windows-latest
     defaults:
@@ -112,19 +112,22 @@ jobs:
 
       - name: Build and archive binary
         run: |
-          [[ "$(go env GOHOSTOS)-$(go env GOHOSTARCH)" == "$TARGET" ]]
           test -s web/dist/index.html
+          export GOOS="${TARGET%%-*}" GOARCH="${TARGET##*-}" CGO_ENABLED=0
           go mod download
           profile="$(go list -m -f '{{.Dir}}' github.com/MoeForge/moejs)/default.pgo"
           mkdir -p bundle dist
           cp LICENSE NOTICE THIRD-PARTY-LICENSES.md bundle/
           binary="sakura-api"
-          if [[ "$RUNNER_OS" == Windows ]]; then
+          if [[ "$GOOS" == windows ]]; then
             binary="sakura-api.exe"
           fi
-          CGO_ENABLED=0 go build -pgo="$profile" -ldflags "-s -w -X github.com/QuantumNous/new-api/common.Version=$VERSION" -o "bundle/$binary" .
+          go build -pgo="$profile" -ldflags "-s -w -X github.com/QuantumNous/new-api/common.Version=$VERSION" -o "bundle/$binary" .
+          if [[ "$GOOS" == darwin ]]; then
+            file "bundle/$binary" | grep -E 'Mach-O.*arm64'
+          fi
           export ARCHIVE="sakura-api-$VERSION-$TARGET"
-          if [[ "$RUNNER_OS" == Windows ]]; then
+          if [[ "$GOOS" == windows ]]; then
             pwsh -NoProfile -Command 'Compress-Archive -Path bundle/* -DestinationPath "dist/$env:ARCHIVE.zip"'
           else
             tar -czf "dist/$ARCHIVE.tar.gz" -C bundle .
