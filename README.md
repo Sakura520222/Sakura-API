@@ -26,6 +26,7 @@ curl http://localhost:3000/v1/models -H "Authorization: Bearer $SAKURA_API_KEY"
 - `main` 的推送和目标为 `main` 的拉取请求运行 Go 检查、测试及 Web 生产构建。
 - 手动运行 **Build and prepare release** 可验证选定分支，并下载 Linux amd64/arm64、macOS arm64、Windows amd64 的压缩包与 `SHA256SUMS`。同一次运行会在两种 Linux 架构上构建 Docker 镜像并检查网关启动。
 - 推送 `vX.Y.Z` 或 `vX.Y.Z-rc.N` 格式的版本标签后，构建链将版本镜像发布到 `ghcr.io/sakura520222/sakura-api`，并为该标签准备 GitHub Release 草稿。安装包包含许可与署名文件。Windows 桌面安装包另由 **Build Electron App** 手动生成。
+- 如果已有版本标签尚未生成 Release 草稿，可在 GitHub Actions 中选中该标签并启用 **publish** 手动运行同一工作流。
 - 发行后，从 [Releases](https://github.com/Sakura520222/Sakura-API/releases) 选定版本。容器部署可将 `SAKURA_API_IMAGE` 设为对应的 `ghcr.io/sakura520222/sakura-api:<版本标签>`，先执行 `docker compose pull new-api`，再执行 `docker compose up -d --no-build`。独立程序解压校验后运行 `sakura-api` 或 `sakura-api.exe`。
 
 ## 开发与接口

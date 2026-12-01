@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v[0-9]*']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the selected version tag to GHCR and prepare a Release draft
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,11 +23,19 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - name: Resolve build version
         id: version
+        env:
+          USE_TAG_VERSION: ${{ github.event_name == 'push' || inputs.publish }}
+          PUBLISH_RELEASE: ${{ (github.event_name == 'push' || inputs.publish) && github.repository == 'Sakura520222/Sakura-API' }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+          if [[ "$USE_TAG_VERSION" == true ]]; then
+            if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+              echo "::error::Publishing requires selecting an existing version tag"
+              exit 1
+            fi
             version="$GITHUB_REF_NAME"
             if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9]+([.-][A-Za-z0-9]+)*)?$ ]] || (( ${#version} > 128 )); then
               echo "::error::Expected a version tag such as v1.2.3 or v1.2.3-rc.1"
@@ -32,9 +45,10 @@ jobs:
             version="dev-${GITHUB_SHA:0:12}"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH_RELEASE" >> "$GITHUB_OUTPUT"
 
       - name: Check for an existing release
-        if: github.event_name == 'push' && github.repository == 'Sakura520222/Sakura-API'
+        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -158,11 +172,11 @@ jobs:
       packages: write
     with:
       version: ${{ needs.prepare.outputs.version }}
-      publish: ${{ github.event_name == 'push' && github.repository == 'Sakura520222/Sakura-API' }}
+      publish: ${{ needs.prepare.outputs.publish == 'true' }}
 
   release:
     name: Create GitHub Release draft
-    if: github.event_name == 'push' && github.repository == 'Sakura520222/Sakura-API'
+    if: needs.prepare.outputs.publish == 'true'
     needs: [prepare, bundles, images]
     runs-on: ubuntu-latest
     permissions:

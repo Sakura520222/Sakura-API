@@ -16,6 +16,8 @@ Pushes to `main` and pull requests targeting it run Go checks and tests, fronten
 
 Version tags such as `v1.2.3` or `v1.2.3-rc.1` publish a versioned image to `ghcr.io/sakura520222/sakura-api` and prepare a GitHub Release draft. Choose an available version from [Releases](https://github.com/Sakura520222/Sakura-API/releases). For Compose, set `SAKURA_API_IMAGE` to the image and version you selected, then run `docker compose pull new-api` and `docker compose up -d --no-build`. For desktop installers, run **Build Electron App** manually.
 
+If an existing tag has no Release draft yet, select that tag and enable **publish** when running the workflow manually.
+
 ## Documentation
 
 [Relay API](docs/openapi/relay.json) · [Management API](docs/openapi/api.json) · [Authentication](docs/authentication.md) · [Plugins](docs/plugin-api/README.md) · [Desktop builds](electron/README.md) · [Issues](https://github.com/Sakura520222/Sakura-API/issues)
