@@ -1,12 +1,19 @@
 package model
 
 import (
+	"os"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/glebarez/sqlite"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	"gorm.io/gorm/schema"
 )
 
 func insertUserForPaymentGuardTest(t *testing.T, id int, quota int) *User {
@@ -136,6 +143,195 @@ func TestUpdatePendingTopUpStatus_RejectsMismatchedPaymentProvider(t *testing.T)
 			err := UpdatePendingTopUpStatus(tc.tradeNo, tc.expectedPaymentProvider, tc.targetStatus)
 			require.ErrorIs(t, err, ErrPaymentMethodMismatch)
 			assert.Equal(t, common.TopUpStatusPending, getTopUpStatusForPaymentGuardTest(t, tc.tradeNo))
+		})
+	}
+}
+
+func TestSubscriptionCyclePurchaseEligibility(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		limited   bool
+		status    string
+		endOffset int64
+		otherUser bool
+		otherPlan bool
+		lifetime  int
+		wantError bool
+	}{
+		{name: "active with exhausted quota", limited: true, status: "active", endOffset: 3600, wantError: true},
+		{name: "disabled restriction", status: "active", endOffset: 3600},
+		{name: "expired without background job", limited: true, status: "active", endOffset: -1},
+		{name: "expiry boundary", limited: true, status: "active", endOffset: 0},
+		{name: "cancelled", limited: true, status: "cancelled", endOffset: 3600},
+		{name: "different user", limited: true, status: "active", endOffset: 3600, otherUser: true},
+		{name: "different plan", limited: true, status: "active", endOffset: 3600, otherPlan: true},
+		{name: "lifetime limit still applies after expiry", limited: true, status: "expired", endOffset: -1, lifetime: 1, wantError: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			truncateTables(t)
+			plan := insertSubscriptionPlanForPaymentGuardTest(t, 301)
+			plan.LimitOnePerCycle = tc.limited
+			plan.MaxPurchasePerUser = tc.lifetime
+			sub := &UserSubscription{UserId: 202, PlanId: plan.Id, Status: tc.status,
+				EndTime: GetDBTimestamp() + tc.endOffset, AmountTotal: 100, AmountUsed: 100}
+			if tc.otherUser {
+				sub.UserId++
+			}
+			if tc.otherPlan {
+				sub.PlanId++
+			}
+			require.NoError(t, DB.Create(sub).Error)
+			err := CheckSubscriptionPurchaseEligibility(202, plan)
+			if tc.wantError {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestSubscriptionCycleLimitEnforcedAtFulfillment(t *testing.T) {
+	for _, provider := range []string{PaymentProviderStripe, PaymentProviderCreem, PaymentProviderEpay, PaymentProviderWaffoPancake, PaymentProviderBalance} {
+		t.Run(provider, func(t *testing.T) {
+			truncateTables(t)
+			require.NoError(t, PurgeSubscriptionPlanCache())
+			t.Cleanup(func() { assert.NoError(t, PurgeSubscriptionPlanCache()) })
+			oldQuotaPerUnit := common.QuotaPerUnit
+			common.QuotaPerUnit = 100
+			t.Cleanup(func() { common.QuotaPerUnit = oldQuotaPerUnit })
+			insertUserForPaymentGuardTest(t, 202, 100000)
+			plan := insertSubscriptionPlanForPaymentGuardTest(t, 301)
+			require.NoError(t, DB.Model(plan).Update("limit_one_per_cycle", true).Error)
+			require.NoError(t, CheckSubscriptionPurchaseEligibility(202, plan))
+			if provider == PaymentProviderBalance {
+				require.NoError(t, PurchaseSubscriptionWithBalance(202, plan.Id))
+				quotaAfterFirstPurchase := getUserQuotaForPaymentGuardTest(t, 202)
+				require.Error(t, PurchaseSubscriptionWithBalance(202, plan.Id))
+				assert.Equal(t, quotaAfterFirstPurchase, getUserQuotaForPaymentGuardTest(t, 202))
+			} else {
+				insertSubscriptionOrderForPaymentGuardTest(t, "cycle-first", 202, plan.Id, provider)
+				insertSubscriptionOrderForPaymentGuardTest(t, "cycle-second", 202, plan.Id, provider)
+				require.NoError(t, CompleteSubscriptionOrder("cycle-first", "", provider, ""))
+				require.NoError(t, CompleteSubscriptionOrder("cycle-first", "", provider, ""), "callback replay is idempotent")
+				require.Error(t, CompleteSubscriptionOrder("cycle-second", "", provider, ""))
+				assert.Equal(t, common.TopUpStatusPending, GetSubscriptionOrderByTradeNo("cycle-second").Status)
+				assert.Nil(t, GetTopUpByTradeNo("cycle-second"))
+			}
+			assert.EqualValues(t, 1, countUserSubscriptionsForPaymentGuardTest(t, 202))
+			require.NoError(t, DB.Model(&UserSubscription{}).Where("user_id = ?", 202).Update("end_time", GetDBTimestamp()-1).Error)
+			require.NoError(t, CheckSubscriptionPurchaseEligibility(202, plan))
+			if provider == PaymentProviderBalance {
+				require.NoError(t, PurchaseSubscriptionWithBalance(202, plan.Id))
+			} else {
+				require.NoError(t, CompleteSubscriptionOrder("cycle-second", "", provider, ""))
+			}
+			assert.EqualValues(t, 2, countUserSubscriptionsForPaymentGuardTest(t, 202))
+		})
+	}
+}
+
+func TestSubscriptionCycleLimitDatabaseMatrix(t *testing.T) {
+	for _, dialect := range []string{"sqlite", "mysql", "postgres"} {
+		t.Run(dialect, func(t *testing.T) {
+			var driver gorm.Dialector
+			databaseType := common.DatabaseTypeSQLite
+			switch dialect {
+			case "sqlite":
+				driver = sqlite.Open(":memory:")
+			case "mysql":
+				dsn := os.Getenv("TEST_MYSQL_DSN")
+				if dsn == "" {
+					t.Skip("TEST_MYSQL_DSN is not configured")
+				}
+				driver = mysql.Open(dsn)
+				databaseType = common.DatabaseTypeMySQL
+			case "postgres":
+				dsn := os.Getenv("TEST_POSTGRES_DSN")
+				if dsn == "" {
+					t.Skip("TEST_POSTGRES_DSN is not configured")
+				}
+				driver = postgres.Open(dsn)
+				databaseType = common.DatabaseTypePostgreSQL
+			}
+			db, err := gorm.Open(driver, &gorm.Config{NamingStrategy: schema.NamingStrategy{TablePrefix: "subscription_cycle_test_"}})
+			require.NoError(t, err)
+			sqlDB, err := db.DB()
+			require.NoError(t, err)
+			if dialect == "sqlite" {
+				sqlDB.SetMaxOpenConns(1)
+			}
+			previousDB := DB
+			DB = db
+			common.SetDatabaseTypes(databaseType, common.DatabaseTypeSQLite)
+			initCol()
+			require.NoError(t, PurgeSubscriptionPlanCache())
+			t.Cleanup(func() {
+				assert.NoError(t, db.Migrator().DropTable(&UserSubscription{}, &SubscriptionPlan{}, &User{}))
+				assert.NoError(t, sqlDB.Close())
+				DB = previousDB
+				common.SetDatabaseTypes(common.DatabaseTypeSQLite, common.DatabaseTypeSQLite)
+				initCol()
+				assert.NoError(t, PurgeSubscriptionPlanCache())
+			})
+			versionQuery := "SELECT version()"
+			if dialect == "sqlite" {
+				versionQuery = "SELECT sqlite_version()"
+			}
+			var version string
+			require.NoError(t, db.Raw(versionQuery).Scan(&version).Error)
+			t.Logf("database version: %s", version)
+			require.NoError(t, db.AutoMigrate(&SubscriptionPlan{}, &User{}, &UserSubscription{}))
+			// Simulate an existing deployment without the new setting, then run
+			// the same AutoMigrate path twice to check upgrade idempotency.
+			require.NoError(t, db.Migrator().DropColumn(&SubscriptionPlan{}, "LimitOnePerCycle"))
+			plan := &SubscriptionPlan{Title: "Existing plan", DurationUnit: SubscriptionDurationMonth, DurationValue: 1, MaxPurchasePerUser: 5}
+			require.NoError(t, db.Omit("LimitOnePerCycle").Create(plan).Error)
+			for range 2 {
+				require.NoError(t, db.AutoMigrate(&SubscriptionPlan{}, &User{}, &UserSubscription{}))
+			}
+			var migrated SubscriptionPlan
+			require.NoError(t, db.First(&migrated, plan.Id).Error)
+			assert.False(t, migrated.LimitOnePerCycle)
+			assert.Equal(t, plan.Title, migrated.Title)
+			assert.Equal(t, 5, migrated.MaxPurchasePerUser)
+			require.NoError(t, db.Model(plan).Update("limit_one_per_cycle", true).Error)
+			plan.LimitOnePerCycle = true
+			user := insertUserForPaymentGuardTest(t, 202, 0)
+			start := make(chan struct{})
+			results := make([]error, 2)
+			var wg sync.WaitGroup
+			for i := range results {
+				wg.Go(func() {
+					<-start
+					results[i] = db.Transaction(func(tx *gorm.DB) error {
+						if _, err := getSubscriptionPlanByIdTx(tx, plan.Id); err != nil {
+							return err
+						}
+						var locked User
+						if err := lockForUpdate(tx).Select("id").First(&locked, user.Id).Error; err != nil {
+							return err
+						}
+						_, err := CreateUserSubscriptionFromPlanTx(tx, user.Id, plan, "order")
+						return err
+					})
+				})
+			}
+			close(start)
+			wg.Wait()
+			successes := 0
+			for _, err := range results {
+				if err == nil {
+					successes++
+				} else {
+					assert.EqualError(t, err, "You can purchase this plan again after your current subscription expires")
+				}
+			}
+			assert.Equal(t, 1, successes)
+			assert.EqualValues(t, 1, countUserSubscriptionsForPaymentGuardTest(t, user.Id))
+			require.NoError(t, db.Model(plan).Update("limit_one_per_cycle", false).Error)
+			plan.LimitOnePerCycle = false
+			require.NoError(t, CheckSubscriptionPurchaseEligibility(user.Id, plan))
 		})
 	}
 }

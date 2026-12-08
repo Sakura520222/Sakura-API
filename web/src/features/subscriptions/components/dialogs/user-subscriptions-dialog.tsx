@@ -60,7 +60,7 @@ import {
   deleteUserSubscription,
   resetUserSubscriptionsByPlan,
 } from '../../api'
-import { formatTimestamp } from '../../lib'
+import { formatResetPeriod, formatTimestamp } from '../../lib'
 import type { PlanRecord, UserSubscriptionRecord } from '../../types'
 
 interface Props {
@@ -123,10 +123,10 @@ export function UserSubscriptionsDialog(props: Props) {
     subId: number
   } | null>(null)
 
-  const planTitleMap = useMemo(() => {
-    const map = new Map<number, string>()
+  const planMap = useMemo(() => {
+    const map = new Map<number, PlanRecord['plan']>()
     plans.forEach((p) => {
-      if (p.plan.id) map.set(p.plan.id, p.plan.title || `#${p.plan.id}`)
+      if (p.plan.id) map.set(p.plan.id, p.plan)
     })
     return map
   }, [plans])
@@ -247,7 +247,7 @@ export function UserSubscriptionsDialog(props: Props) {
   return (
     <>
       <Sheet open={props.open} onOpenChange={props.onOpenChange}>
-        <SheetContent className={sideDrawerContentClassName('sm:max-w-2xl')}>
+        <SheetContent className={sideDrawerContentClassName('sm:max-w-6xl')}>
           <SheetHeader className={sideDrawerHeaderClassName()}>
             <SheetTitle>{t('User Subscription Management')}</SheetTitle>
             <SheetDescription>
@@ -256,7 +256,7 @@ export function UserSubscriptionsDialog(props: Props) {
           </SheetHeader>
 
           <div className={sideDrawerFormClassName()}>
-            <div className='flex gap-2'>
+            <div className='flex flex-col gap-2 sm:flex-row'>
               <Combobox
                 options={plans.map((p) => ({
                   value: String(p.plan.id),
@@ -264,7 +264,7 @@ export function UserSubscriptionsDialog(props: Props) {
                 }))}
                 value={selectedPlanId}
                 onValueChange={(v) => v !== null && setSelectedPlanId(v)}
-                className='flex-1'
+                className='min-w-0 flex-1'
                 placeholder={t('Select subscription plan')}
               />
               <Button
@@ -277,6 +277,7 @@ export function UserSubscriptionsDialog(props: Props) {
             </div>
 
             <StaticDataTable
+              tableClassName='min-w-[1040px]'
               data={loading ? [] : subs}
               getRowKey={(record) => record.subscription.id}
               emptyClassName={loading ? 'py-8' : 'text-muted-foreground py-8'}
@@ -297,8 +298,11 @@ export function UserSubscriptionsDialog(props: Props) {
 
                     return (
                       <div>
-                        <div className='font-medium'>
-                          {planTitleMap.get(sub.plan_id) || `#${sub.plan_id}`}
+                        <div
+                          className='max-w-40 truncate font-medium'
+                          title={planMap.get(sub.plan_id)?.title}
+                        >
+                          {planMap.get(sub.plan_id)?.title || `#${sub.plan_id}`}
                         </div>
                         <div className='text-muted-foreground text-sm'>
                           {t('Source')}: {sub.source || '-'}
@@ -321,7 +325,7 @@ export function UserSubscriptionsDialog(props: Props) {
                     const sub = record.subscription
 
                     return (
-                      <div className='text-sm'>
+                      <div className='text-sm whitespace-nowrap tabular-nums'>
                         <div>
                           {t('Start')}: {formatTimestamp(sub.start_time)}
                         </div>
@@ -333,8 +337,36 @@ export function UserSubscriptionsDialog(props: Props) {
                   },
                 },
                 {
+                  id: 'reset',
+                  header: t('Reset Cycle'),
+                  cell: (record) => {
+                    const sub = record.subscription
+                    const plan = planMap.get(sub.plan_id)
+                    const nextReset = sub.next_reset_time || 0
+                    const hasNextReset =
+                      (plan?.quota_reset_period || 'never') !== 'never' &&
+                      sub.status === 'active' &&
+                      sub.end_time > Date.now() / 1000 &&
+                      nextReset > 0 &&
+                      nextReset <= sub.end_time
+
+                    return (
+                      <div className='space-y-1 text-sm whitespace-nowrap'>
+                        <div>
+                          {plan ? formatResetPeriod(plan, t) : t('Unknown')}
+                        </div>
+                        <div className='text-muted-foreground text-xs tabular-nums'>
+                          {t('Next reset')}:{' '}
+                          {hasNextReset ? formatTimestamp(nextReset) : '-'}
+                        </div>
+                      </div>
+                    )
+                  },
+                },
+                {
                   id: 'quota',
                   header: t('Total Quota'),
+                  cellClassName: 'whitespace-nowrap tabular-nums',
                   cell: (record) => {
                     const sub = record.subscription
                     const total = Number(sub.amount_total || 0)
@@ -365,7 +397,7 @@ export function UserSubscriptionsDialog(props: Props) {
                             setResetAction({
                               planId: sub.plan_id,
                               planTitle:
-                                planTitleMap.get(sub.plan_id) ||
+                                planMap.get(sub.plan_id)?.title ||
                                 `#${sub.plan_id}`,
                             })
                           }}

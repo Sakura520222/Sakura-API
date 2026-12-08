@@ -534,6 +534,14 @@ export function SubscriptionPlansCard({
               const limit = Number(plan.max_purchase_per_user || 0)
               const count = planPurchaseCountMap.get(plan.id) || 0
               const reached = limit > 0 && count >= limit
+              const cycleReached =
+                plan.limit_one_per_cycle === true &&
+                allSubscriptions.some(
+                  ({ subscription }) =>
+                    subscription.plan_id === plan.id &&
+                    subscription.status === 'active' &&
+                    subscription.end_time > Date.now() / 1000
+                )
 
               const benefits = [
                 `${t('Validity Period')}: ${formatDuration(plan, t)}`,
@@ -544,6 +552,9 @@ export function SubscriptionPlansCard({
                   ? `${t('Total Quota')}: ${formatQuota(totalAmount)}`
                   : `${t('Total Quota')}: ${t('Unlimited')}`,
                 limit > 0 ? `${t('Purchase Limit')}: ${limit}` : null,
+                plan.limit_one_per_cycle
+                  ? t('Limit to one purchase per cycle')
+                  : null,
                 plan.upgrade_group
                   ? `${t('Upgrade Group')}: ${plan.upgrade_group}`
                   : null,
@@ -599,7 +610,7 @@ export function SubscriptionPlansCard({
 
                     <Separator className='mb-3' />
 
-                    {reached ? (
+                    {reached || cycleReached ? (
                       <Tooltip>
                         <TooltipTrigger render={<div />}>
                           <Button variant='outline' className='w-full' disabled>
@@ -607,7 +618,11 @@ export function SubscriptionPlansCard({
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          {t('Purchase limit reached')} ({count}/{limit})
+                          {cycleReached
+                            ? t(
+                                'You can purchase this plan again after your current subscription expires'
+                              )
+                            : `${t('Purchase limit reached')} (${count}/${limit})`}
                         </TooltipContent>
                       </Tooltip>
                     ) : (

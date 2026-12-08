@@ -184,6 +184,9 @@ type SubscriptionPlan struct {
 	// Max purchases per user (0 = unlimited)
 	MaxPurchasePerUser int `json:"max_purchase_per_user" gorm:"type:int;default:0"`
 
+	// Prevent repurchase while the user has an unexpired active subscription to this plan.
+	LimitOnePerCycle bool `json:"limit_one_per_cycle"`
+
 	// Upgrade user group after purchase (empty = no change)
 	UpgradeGroup string `json:"upgrade_group" gorm:"type:varchar(64);default:''"`
 
@@ -435,6 +438,44 @@ func CountUserSubscriptionsByPlan(userId int, planId int) (int64, error) {
 	return count, nil
 }
 
+// CheckSubscriptionPurchaseEligibility is a preflight check before starting payment.
+// Fulfillment checks again inside the transaction while holding the user's row lock.
+func CheckSubscriptionPurchaseEligibility(userId int, plan *SubscriptionPlan) error {
+	return checkSubscriptionPurchaseEligibilityTx(DB, userId, plan)
+}
+
+func checkSubscriptionPurchaseEligibilityTx(tx *gorm.DB, userId int, plan *SubscriptionPlan) error {
+	if userId <= 0 || plan == nil || plan.Id <= 0 {
+		return errors.New("invalid user or plan")
+	}
+	if plan.MaxPurchasePerUser > 0 {
+		var count int64
+		if err := tx.Model(&UserSubscription{}).
+			Where("user_id = ? AND plan_id = ?", userId, plan.Id).
+			Count(&count).Error; err != nil {
+			return err
+		}
+		if count >= int64(plan.MaxPurchasePerUser) {
+			return common.NewMessage("Purchase limit for this plan has been reached")
+		}
+	}
+	if plan.LimitOnePerCycle {
+		var existing UserSubscription
+		// Use a current (locking) read: under MySQL REPEATABLE READ the plan
+		// lookup may have established a snapshot before we acquired the user lock.
+		result := lockForUpdate(tx).Select("id").
+			Where("user_id = ? AND plan_id = ? AND status = ? AND end_time > ?", userId, plan.Id, "active", getDBTimestamp(tx)).
+			Limit(1).Find(&existing)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected > 0 {
+			return common.NewMessage("You can purchase this plan again after your current subscription expires")
+		}
+	}
+	return nil
+}
+
 func getUserGroupByIdTx(tx *gorm.DB, userId int) (string, error) {
 	if userId <= 0 {
 		return "", errors.New("invalid userId")
@@ -503,18 +544,10 @@ func CreateUserSubscriptionFromPlanTx(tx *gorm.DB, userId int, plan *Subscriptio
 	if userId <= 0 {
 		return nil, errors.New("invalid user id")
 	}
-	if plan.MaxPurchasePerUser > 0 {
-		var count int64
-		if err := tx.Model(&UserSubscription{}).
-			Where("user_id = ? AND plan_id = ?", userId, plan.Id).
-			Count(&count).Error; err != nil {
-			return nil, err
-		}
-		if count >= int64(plan.MaxPurchasePerUser) {
-			return nil, common.NewMessage("Purchase limit for this plan has been reached")
-		}
+	if err := checkSubscriptionPurchaseEligibilityTx(tx, userId, plan); err != nil {
+		return nil, err
 	}
-	nowUnix := GetDBTimestamp()
+	nowUnix := getDBTimestamp(tx)
 	now := time.Unix(nowUnix, 0)
 	endUnix, err := calcPlanEndTime(now, plan)
 	if err != nil {
@@ -605,7 +638,7 @@ func CompleteSubscriptionOrder(tradeNo string, providerPayload string, expectedP
 		if order.Status != common.TopUpStatusPending {
 			return ErrSubscriptionOrderStatusInvalid
 		}
-		plan, err := GetSubscriptionPlanById(order.PlanId)
+		plan, err := getSubscriptionPlanByIdTx(tx, order.PlanId)
 		if err != nil {
 			return err
 		}

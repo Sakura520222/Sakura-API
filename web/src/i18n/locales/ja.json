@@ -102,6 +102,7 @@
     "{{name}} failed: {{error}}": "{{name}} が失敗しました：{{error}}",
     "{{name}} stops processing requests, including on channels that added it.": "{{name}} はリクエストの処理を停止します。追加したチャネルでも同様です。",
     "{{name}}: {{reason}}": "{{name}}：{{reason}}",
+    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン",
     "{{operation}} (ID: {{id}})": "{{operation}}（ID: {{id}}）",
     "{{percent}}% OFF": "{{percent}}% オフ",
     "{{percent}}% used": "{{percent}}% 使用済み",
@@ -3653,6 +3654,7 @@
     "Limit": "上限",
     "Limit period": "制限期間",
     "Limit Reached": "上限に達しました",
+    "Limit to one purchase per cycle": "同一期間内の購入を1回に制限",
     "Limit which models can be used with this key": "このキーで使用できるモデルを制限する",
     "Limited": "制限",
     "Limits only token-specific Auto snapshots. Global Auto inheritance remains unlimited.": "トークン固有の Auto スナップショットだけを制限します。グローバル Auto の継承には上限がありません。",
@@ -5026,6 +5028,7 @@
     "Plugin login failed: {{error}}": "プラグインのログインに失敗しました：{{error}}",
     "Plugin metadata": "プラグインメタデータ",
     "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "プラグインのメタデータに不明なフィールド「{{field}}」が含まれています。公式マーケットプレイスから入手したプラグインの場合、より新しいバージョンの new-api が必要な可能性があります。new-api を更新してから、プラグインを再インストールしてください。",
+    "Plugin routes": "プラグインルート",
     "Plugin sandbox": "プラグインサンドボックス",
     "Plugin saved, activation required": "プラグインを保存しました。有効化が必要です",
     "Plugin setting updated": "プラグイン設定を更新しました",
@@ -7450,6 +7453,7 @@
     "Users call": "ユーザーの指定",
     "Users call the model on the left. The platform forwards the request to the upstream model on the right.": "ユーザーは左側のモデルを呼び出します。プラットフォームはリクエストを右側のアップストリームモデルに転送します。",
     "Users can download their own logs from the usage log page. Administrators can always export.": "ユーザーは利用履歴ページから自分のログをダウンロードできます。管理者はいつでもエクスポートできます。",
+    "Users can repurchase only after this plan expires, even if its quota is used up": "利用枠を使い切っても、このプランの有効期限が切れるまで再購入できません",
     "Users in {{group}}": "{{group}} のユーザー",
     "Users must wait for a successful drawing before upscales or variations.": "アップスケールやバリエーションを行う前に、ユーザーは成功した描画を待つ必要があります。",
     "Users of vip, when billed as premium, pay ratio": "vip グループのユーザーが premium として課金されるときの倍率は",
@@ -7776,6 +7780,7 @@
     "You can create up to {{count}} access tokens": "アクセストークンは最大 {{count}} 個まで作成できます",
     "You can manually add them in \"Custom Model Names\", click \"Fill\" and then submit, or use the operations below to handle automatically.": "\"カスタムモデル名\"で手動で追加し、\"入力\"をクリックしてから送信するか、以下の操作を使用して自動的に処理できます。",
     "You can only check in once per day": "チェックインできるのは1日1回のみです",
+    "You can purchase this plan again after your current subscription expires": "現在のサブスクリプションの有効期限が切れると、このプランを再購入できます",
     "You can still edit non-sensitive operations fields such as models, groups, priority, and weight.": "モデル、グループ、優先度、重みなどの非機密の運用項目は引き続き編集できます。",
     "You cannot grant one or more of these permissions.": "これらの権限の一部を付与することはできません。",
     "You commit not to use this system to implement, assist with, or indirectly implement acts that violate applicable laws and regulations, regulatory requirements, platform rules, public interests, or the lawful rights and interests of third parties.": "適用される法令、規制要件、プラットフォーム規則、公共の利益、または第三者の正当な権利利益に違反する行為を、このシステムを用いて実施、支援、または間接的に実施しないことを約束します。",
@@ -7816,8 +7821,6 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム",
-    "Plugin routes": "プラグインルート",
-    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン"
+    "Zoom": "ズーム"
   }
 }

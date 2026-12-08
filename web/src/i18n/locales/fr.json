@@ -102,6 +102,7 @@
     "{{name}} failed: {{error}}": "Échec de {{name}} : {{error}}",
     "{{name}} stops processing requests, including on channels that added it.": "{{name}} cesse de traiter les requêtes, y compris sur les canaux qui l'ont ajoutée.",
     "{{name}}: {{reason}}": "{{name}} : {{reason}}",
+    "{{on}} of {{total}} on": "{{on}} sur {{total}} activées",
     "{{operation}} (ID: {{id}})": "{{operation}} (ID : {{id}})",
     "{{percent}}% OFF": "-{{percent}} %",
     "{{percent}}% used": "{{percent}} % utilisé",
@@ -3653,6 +3654,7 @@
     "Limit": "Limite",
     "Limit period": "Période de limite",
     "Limit Reached": "Limite atteinte",
+    "Limit to one purchase per cycle": "Un seul achat par période",
     "Limit which models can be used with this key": "Limiter les modèles pouvant être utilisés avec cette clé",
     "Limited": "Limité",
     "Limits only token-specific Auto snapshots. Global Auto inheritance remains unlimited.": "Limite uniquement les instantanés Auto propres aux jetons. L’héritage Auto global reste illimité.",
@@ -5026,6 +5028,7 @@
     "Plugin login failed: {{error}}": "La connexion via le plugin a échoué : {{error}}",
     "Plugin metadata": "Métadonnées du plugin",
     "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "Les métadonnées du plugin contiennent un champ inconnu « {{field}} ». Si ce plugin provient de la marketplace officielle, il peut nécessiter une version plus récente de new-api. Mettez à jour new-api puis réinstallez le plugin.",
+    "Plugin routes": "Routes du plugin",
     "Plugin sandbox": "Bac à sable du plugin",
     "Plugin saved, activation required": "Plugin enregistré, activation requise",
     "Plugin setting updated": "Paramètre des plugins mis à jour",
@@ -7450,6 +7453,7 @@
     "Users call": "Appelé par l’utilisateur",
     "Users call the model on the left. The platform forwards the request to the upstream model on the right.": "Les utilisateurs appellent le modèle à gauche. La plateforme transmet la requête au modèle amont à droite.",
     "Users can download their own logs from the usage log page. Administrators can always export.": "Les utilisateurs peuvent télécharger leurs propres journaux depuis la page des journaux d'utilisation. Les administrateurs peuvent toujours exporter.",
+    "Users can repurchase only after this plan expires, even if its quota is used up": "Un nouvel achat est possible uniquement après expiration du forfait, même si le quota est épuisé",
     "Users in {{group}}": "Utilisateurs du groupe {{group}}",
     "Users must wait for a successful drawing before upscales or variations.": "Les utilisateurs doivent attendre une génération réussie avant les upscales ou variations.",
     "Users of vip, when billed as premium, pay ratio": "Les utilisateurs de vip, facturés sous premium, paient le taux",
@@ -7776,6 +7780,7 @@
     "You can create up to {{count}} access tokens": "Vous pouvez créer jusqu’à {{count}} jetons d’accès",
     "You can manually add them in \"Custom Model Names\", click \"Fill\" and then submit, or use the operations below to handle automatically.": "Vous pouvez les ajouter manuellement dans \"Noms de modèles personnalisés\", cliquer sur \"Remplir\" puis soumettre, ou utiliser les opérations ci-dessous pour les gérer automatiquement.",
     "You can only check in once per day": "Vous ne pouvez vous connecter qu'une fois par jour",
+    "You can purchase this plan again after your current subscription expires": "Vous pourrez racheter ce forfait après expiration de votre abonnement actuel",
     "You can still edit non-sensitive operations fields such as models, groups, priority, and weight.": "Vous pouvez toujours modifier les champs opérationnels non sensibles, comme les modèles, les groupes, la priorité et le poids.",
     "You cannot grant one or more of these permissions.": "Vous ne pouvez pas accorder une ou plusieurs de ces autorisations.",
     "You commit not to use this system to implement, assist with, or indirectly implement acts that violate applicable laws and regulations, regulatory requirements, platform rules, public interests, or the lawful rights and interests of third parties.": "Vous vous engagez à ne pas utiliser ce système pour mettre en œuvre, faciliter ou indirectement réaliser des actes violant les lois et règlements applicables, les exigences réglementaires, les règles des plateformes, l’intérêt public ou les droits et intérêts légitimes de tiers.",
@@ -7816,8 +7821,6 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom",
-    "Plugin routes": "Routes du plugin",
-    "{{on}} of {{total}} on": "{{on}} sur {{total}} activées"
+    "Zoom": "Zoom"
   }
 }

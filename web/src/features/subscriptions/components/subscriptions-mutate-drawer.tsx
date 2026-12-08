@@ -517,6 +517,31 @@ export function SubscriptionsMutateDrawer({
               <div className='flex flex-col gap-3'>
                 <FormField
                   control={form.control}
+                  name='limit_one_per_cycle'
+                  render={({ field }) => (
+                    <FormItem className={sideDrawerSwitchItemClassName()}>
+                      <div className='space-y-1'>
+                        <FormLabel className='!mt-0'>
+                          {t('Limit to one purchase per cycle')}
+                        </FormLabel>
+                        <FormDescription>
+                          {t(
+                            'Users can repurchase only after this plan expires, even if its quota is used up'
+                          )}
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name='enabled'
                   render={({ field }) => (
                     <FormItem className={sideDrawerSwitchItemClassName()}>
