@@ -335,6 +335,61 @@ func TestRelayOnlyPluginMatchesAdvancedCustomChannel(t *testing.T) {
 	}
 }
 
+func TestAdvancedCustomNativeGeminiRelay(t *testing.T) {
+	const incomingPath = "/v1beta/models/{model}:generateContent"
+	const clientPath = "/v1beta/models/" + relayTestModel
+	const requestBody = `{"contents":[{"role":"user","parts":[{"text":"hello"}]}]}`
+	const reply = `{"candidates":[{"content":{"role":"model","parts":[{"text":"hello back"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":5,"candidatesTokenCount":3,"totalTokenCount":8}}`
+	harness := newRelayHarness(t)
+	channel := harness.newChannel(constant.ChannelTypeAdvancedCustom, "sk-static")
+	channel.SetOtherSettings(dto.ChannelOtherSettings{AdvancedCustom: &dto.AdvancedCustomConfig{
+		Routes: []dto.AdvancedCustomRoute{{IncomingPath: incomingPath, UpstreamPath: incomingPath + "?existing=1"}},
+	}})
+	harness.install(t, channel)
+
+	for _, tc := range []struct {
+		name, path, upstreamPath, contentType string
+		status                                int
+	}{
+		{"sync", clientPath + ":generateContent", clientPath + ":generateContent?existing=1", "application/json", http.StatusOK},
+		{"stream", clientPath + ":streamGenerateContent?alt=sse", clientPath + ":streamGenerateContent?alt=sse&existing=1", "text/event-stream", http.StatusOK},
+		{"stream rejected upstream", clientPath + ":streamGenerateContent?alt=sse", clientPath + ":streamGenerateContent?alt=sse&existing=1", "application/json", http.StatusBadRequest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			harness.upstream.reset()
+			harness.upstream.respond = func(w http.ResponseWriter, _ int, request capturedRequest) {
+				if request.URL != tc.upstreamPath || tc.status != http.StatusOK {
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusBadRequest)
+					_, _ = io.WriteString(w, `{"error":{"code":400,"message":"provider rejected the request","status":"INVALID_ARGUMENT"}}`)
+					return
+				}
+				w.Header().Set("Content-Type", tc.contentType)
+				if tc.contentType == "text/event-stream" {
+					_, _ = io.WriteString(w, "data: "+reply+"\n\n")
+					return
+				}
+				_, _ = io.WriteString(w, reply)
+			}
+
+			outcome := harness.post(t, tc.path, requestBody)
+			requests := harness.upstream.captured()
+			require.Len(t, requests, 1, outcome.body)
+			assert.Equal(t, tc.upstreamPath, requests[0].URL)
+			require.Equal(t, tc.status, outcome.status, outcome.body)
+			assert.True(t, strings.HasPrefix(outcome.header.Get("Content-Type"), tc.contentType), outcome.header)
+			if tc.status != http.StatusOK {
+				assert.Contains(t, outcome.body, "provider rejected the request")
+				assert.Zero(t, outcome.quota)
+				return
+			}
+			assert.Contains(t, outcome.body, "hello back")
+			assert.Equal(t, 5, outcome.log.PromptTokens)
+			assert.Equal(t, 3, outcome.log.CompletionTokens)
+		})
+	}
+}
+
 func TestProviderChannelServesOnlyItsRoutes(t *testing.T) {
 	harness := newRelayHarness(t)
 	registerRelayPlugin(t, `export const meta = {apiVersion: 1, key: "relay-paths", name: "Paths", version: "1.0.0", author: {name: "Test"}, relay: [
