@@ -1,10 +1,10 @@
 # 使用宝塔面板部署 Sakura-API
 
-在宝塔的终端操作，确保主机可以运行 `docker compose version`。从 [项目仓库](https://github.com/Sakura520222/Sakura-API) 获取部署文件，进入仓库根目录。
+在宝塔的终端操作，确保主机可以运行 `docker compose version`。从 [项目仓库](https://github.com/CherrySakura0321/Sakura-API) 获取部署文件，进入仓库根目录。
 
 ## 部署选定版本
 
-从 [Releases](https://github.com/Sakura520222/Sakura-API/releases) 选择版本。在根目录的 `.env` 设置 `SAKURA_API_IMAGE` 为 `ghcr.io/sakura520222/sakura-api:<版本标签>`。在 `docker-compose.yml` 中统一替换 PostgreSQL 和 Redis 的示例密码及对应连接配置，再执行：
+从 [Releases](https://github.com/CherrySakura0321/Sakura-API/releases) 选择版本。在根目录的 `.env` 设置 `SAKURA_API_IMAGE` 为 `ghcr.io/cherrysakura0321/sakura-api:<版本标签>`。在 `docker-compose.yml` 中统一替换 PostgreSQL 和 Redis 的示例密码及对应连接配置，再执行：
 
 ```sh
 docker compose pull new-api

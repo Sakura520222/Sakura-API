@@ -1,6 +1,6 @@
 # Sakura-API
 
-Sakura-API est une passerelle d’API d’IA à héberger sur votre serveur. Maintenue par Sakura520222, elle est issue de New API de QuantumNous. Elle centralise plusieurs fournisseurs de modèles, le routage, les clés d’API, les limites de débit, le suivi de l’usage et la facturation.
+Sakura-API est une passerelle d’API d’IA à héberger sur votre serveur. Maintenue par CherrySakura0321, elle est issue de New API de QuantumNous. Elle centralise plusieurs fournisseurs de modèles, le routage, les clés d’API, les limites de débit, le suivi de l’usage et la facturation.
 
 [简体中文](README.md) · [繁體中文](README.zh_TW.md) · [English](README.en.md) · [日本語](README.ja.md)
 
@@ -12,7 +12,7 @@ Avant un déploiement public, remplacez les mots de passe d’exemple et configu
 
 ## Compilation et distribution
 
-Le workflow manuel **Build and prepare release** produit des archives pour Linux, macOS et Windows, avec `SHA256SUMS`. Un tag de version déclenche la publication d’une image Linux amd64/arm64 sur `ghcr.io/sakura520222/sakura-api` et la création d’un brouillon de version GitHub. Les versions publiées figurent dans [Releases](https://github.com/Sakura520222/Sakura-API/releases).
+Le workflow manuel **Build and prepare release** produit des archives pour Linux, macOS et Windows, avec `SHA256SUMS`. Un tag de version déclenche la publication d’une image Linux amd64/arm64 sur `ghcr.io/cherrysakura0321/sakura-api` et la création d’un brouillon de version GitHub. Les versions publiées figurent dans [Releases](https://github.com/CherrySakura0321/Sakura-API/releases).
 
 ## Documentation et licence
 

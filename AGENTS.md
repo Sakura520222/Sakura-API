@@ -1,6 +1,6 @@
 # AGENTS.md — Sakura-API 开发规范
 
-Sakura-API 是由 Sakura520222 独立维护的 API 聚合网关，源自 QuantumNous 的 [New API](https://github.com/QuantumNous/new-api)。项目覆盖多模型接入、统一协议转发、渠道和密钥管理、鉴权、限流、用量统计、计费与管理控制台。
+Sakura-API 是由 CherrySakura0321 独立维护的 API 聚合网关，源自 QuantumNous 的 [New API](https://github.com/QuantumNous/new-api)。项目覆盖多模型接入、统一协议转发、渠道和密钥管理、鉴权、限流、用量统计、计费与管理控制台。
 
 ## 项目维护
 

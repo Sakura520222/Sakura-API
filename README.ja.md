@@ -1,6 +1,6 @@
 # Sakura-API
 
-Sakura-API は、Sakura520222 が独立して開発するセルフホスト型の AI API ゲートウェイです。QuantumNous の New API を基に、モデル提供元の統合、チャネル管理、API キー、レート制限、使用量集計、課金、管理画面を提供します。
+Sakura-API は、CherrySakura0321 が独立して開発するセルフホスト型の AI API ゲートウェイです。QuantumNous の New API を基に、モデル提供元の統合、チャネル管理、API キー、レート制限、使用量集計、課金、管理画面を提供します。
 
 [简体中文](README.md) · [繁體中文](README.zh_TW.md) · [English](README.en.md) · [Français](README.fr.md)
 
@@ -12,7 +12,7 @@ Sakura-API は、Sakura520222 が独立して開発するセルフホスト型�
 
 ## ビルドとリリース
 
-**Build and prepare release** は手動で実行でき、Linux、macOS、Windows 向けのアーカイブと `SHA256SUMS` を生成します。バージョンタグをプッシュすると Release の下書きを作成し、Linux amd64/arm64 イメージを `ghcr.io/sakura520222/sakura-api` に発行します。公開済みのバージョンは [Releases](https://github.com/Sakura520222/Sakura-API/releases) で確認できます。
+**Build and prepare release** は手動で実行でき、Linux、macOS、Windows 向けのアーカイブと `SHA256SUMS` を生成します。バージョンタグをプッシュすると Release の下書きを作成し、Linux amd64/arm64 イメージを `ghcr.io/cherrysakura0321/sakura-api` に発行します。公開済みのバージョンは [Releases](https://github.com/CherrySakura0321/Sakura-API/releases) で確認できます。
 
 ## ドキュメントとライセンス
 

@@ -1,6 +1,6 @@
 # Sakura-API
 
-Sakura-API 是由 Sakura520222 維護的自架 AI API 閘道，源自 QuantumNous 的 New API。它以統一的 API 串接模型服務，並提供渠道路由、金鑰管理、流量限制、用量統計、計費及管理主控台。
+Sakura-API 是由 CherrySakura0321 維護的自架 AI API 閘道，源自 QuantumNous 的 New API。它以統一的 API 串接模型服務，並提供渠道路由、金鑰管理、流量限制、用量統計、計費及管理主控台。
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Français](README.fr.md)
 
@@ -12,7 +12,7 @@ Sakura-API 是由 Sakura520222 維護的自架 AI API 閘道，源自 QuantumNou
 
 ## 建置與發行
 
-GitHub Actions 在推送或提交面向 `main` 的拉取請求時執行檢查。**Build and prepare release** 可手動建置 Linux、macOS 與 Windows 的壓縮檔及 `SHA256SUMS`。推送版本標籤會準備 Release 草稿，並將 Linux amd64/arm64 映像發佈至 `ghcr.io/sakura520222/sakura-api`。可在 [Releases](https://github.com/Sakura520222/Sakura-API/releases) 選擇發行版本。Windows 桌面安裝檔由 **Build Electron App** 產生。
+GitHub Actions 在推送或提交面向 `main` 的拉取請求時執行檢查。**Build and prepare release** 可手動建置 Linux、macOS 與 Windows 的壓縮檔及 `SHA256SUMS`。推送版本標籤會準備 Release 草稿，並將 Linux amd64/arm64 映像發佈至 `ghcr.io/cherrysakura0321/sakura-api`。可在 [Releases](https://github.com/CherrySakura0321/Sakura-API/releases) 選擇發行版本。Windows 桌面安裝檔由 **Build Electron App** 產生。
 
 ## 文件與授權
 
