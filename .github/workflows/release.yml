@@ -113,7 +113,7 @@ jobs:
       - name: Build and archive binary
         run: |
           test -s web/dist/index.html
-          export GOOS="${TARGET%%-*}" GOARCH="${TARGET##*-}" CGO_ENABLED=0
+          export GOOS="${TARGET%%-*}" GOARCH="${TARGET##*-}" GOAMD64=v1 CGO_ENABLED=0
           go mod download
           profile="$(go list -m -f '{{.Dir}}' github.com/MoeForge/moejs)/default.pgo"
           mkdir -p bundle dist
@@ -123,6 +123,11 @@ jobs:
             binary="sakura-api.exe"
           fi
           go build -pgo="$profile" -ldflags "-s -w -X github.com/QuantumNous/new-api/common.Version=$VERSION" -o "bundle/$binary" .
+          if [[ "$TARGET" == linux-amd64 ]]; then
+            sudo apt-get update
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y qemu-user
+            timeout 30s qemu-x86_64 -cpu Westmere "bundle/$binary" --version
+          fi
           if [[ "$GOOS" == darwin ]]; then
             file "bundle/$binary" | grep -E 'Mach-O.*arm64'
           fi

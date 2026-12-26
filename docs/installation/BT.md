@@ -18,4 +18,13 @@ docker compose logs -f new-api
 
 在宝塔中为站点配置 HTTPS，并把反向代理目标设为 `http://127.0.0.1:3000`。将管理端使用的 HTTPS 来源加入 `SESSION_COOKIE_TRUSTED_URL`，再启用 `SESSION_COOKIE_SECURE=true`。会话及代理配置见[鉴权与会话](../authentication.md)。
 
-升级前备份数据库、`data`、`logs` 和部署配置。更改 `SAKURA_API_IMAGE` 后重新拉取、启动，并检查 `/api/status`、控制台和一次实际转发。
+升级前备份数据库、`data`、`logs` 和部署配置。已有部署请在本地 `docker-compose.yml` 的 `new-api` 服务下添加 `stop_grace_period: 3m`，与 `restart` 同级。首次重建时给旧容器留出 3 分钟，以完成在途请求和写回待处理数据。
+
+更新 `SAKURA_API_IMAGE` 后执行：
+
+```sh
+docker compose pull new-api
+docker compose up -d --no-build --timeout 180 new-api
+```
+
+升级后检查 `/api/status`、控制台和一次实际转发。
