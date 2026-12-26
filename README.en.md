@@ -1,6 +1,6 @@
 # Sakura-API
 
-Sakura-API is a self-hosted AI API gateway maintained by Sakura520222. It connects model providers behind a unified API and includes channel routing, API keys, rate limits, usage accounting, billing, and a management console. It is based on QuantumNous's New API.
+Sakura-API is a self-hosted AI API gateway maintained by CherrySakura0321. It connects model providers behind a unified API and includes channel routing, API keys, rate limits, usage accounting, billing, and a management console. It is based on QuantumNous's New API.
 
 [简体中文](README.md) · [繁體中文](README.zh_TW.md) · [日本語](README.ja.md) · [Français](README.fr.md)
 
@@ -14,13 +14,13 @@ The Compose example uses PostgreSQL and Redis. Replace its example passwords and
 
 Pushes to `main` and pull requests targeting it run Go checks and tests, frontend tests, and a production build. The manual **Build and prepare release** workflow produces Linux amd64/arm64, macOS arm64 and Windows amd64 archives with `SHA256SUMS` and validates both Linux container builds.
 
-Version tags such as `v1.2.3` or `v1.2.3-rc.1` publish a versioned image to `ghcr.io/sakura520222/sakura-api` and prepare a GitHub Release draft. Choose an available version from [Releases](https://github.com/Sakura520222/Sakura-API/releases). For Compose, set `SAKURA_API_IMAGE` to the image and version you selected, then run `docker compose pull new-api` and `docker compose up -d --no-build`. For desktop installers, run **Build Electron App** manually.
+Version tags such as `v1.2.3` or `v1.2.3-rc.1` publish a versioned image to `ghcr.io/cherrysakura0321/sakura-api` and prepare a GitHub Release draft. Choose an available version from [Releases](https://github.com/CherrySakura0321/Sakura-API/releases). For Compose, set `SAKURA_API_IMAGE` to the image and version you selected, then run `docker compose pull new-api` and `docker compose up -d --no-build`. For desktop installers, run **Build Electron App** manually.
 
 If an existing tag has no Release draft yet, select that tag and enable **publish** when running the workflow manually.
 
 ## Documentation
 
-[Relay API](docs/openapi/relay.json) · [Management API](docs/openapi/api.json) · [Authentication](docs/authentication.md) · [Plugins](docs/plugin-api/README.md) · [Desktop builds](electron/README.md) · [Issues](https://github.com/Sakura520222/Sakura-API/issues)
+[Relay API](docs/openapi/relay.json) · [Management API](docs/openapi/api.json) · [Authentication](docs/authentication.md) · [Plugins](docs/plugin-api/README.md) · [Desktop builds](electron/README.md) · [Issues](https://github.com/CherrySakura0321/Sakura-API/issues)
 
 ## License and attribution
 

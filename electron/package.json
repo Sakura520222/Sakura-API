@@ -18,10 +18,10 @@
     "openai",
     "claude"
   ],
-  "author": "Sakura520222",
+  "author": "CherrySakura0321",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Sakura520222/Sakura-API"
+    "url": "https://github.com/CherrySakura0321/Sakura-API"
   },
   "devDependencies": {
     "cross-env": "^7.0.3",

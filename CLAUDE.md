@@ -1,6 +1,6 @@
 # CLAUDE.md — Claude Code 工作入口
 
-Sakura-API 是由 Sakura520222 独立维护的 API 聚合网关，源自 QuantumNous 的 New API。
+Sakura-API 是由 CherrySakura0321 独立维护的 API 聚合网关，源自 QuantumNous 的 New API。
 
 每次开始会话或收到新任务时，先用 `Read` 工具完整读取仓库根目录的 [AGENTS.md](AGENTS.md)，再制定计划、修改代码、审查或回答项目问题。直接读取实际文件，`AGENTS.md` 统一维护本仓库的工程与协作约定。
 

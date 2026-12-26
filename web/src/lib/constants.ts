@@ -22,7 +22,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 // System Configuration Defaults
 export const DEFAULT_SYSTEM_NAME = 'Sakura-API'
-export const PROJECT_REPOSITORY = 'Sakura520222/Sakura-API'
+export const PROJECT_REPOSITORY = 'CherrySakura0321/Sakura-API'
 export const PROJECT_URL = `https://github.com/${PROJECT_REPOSITORY}`
 export const DEFAULT_LOGO = '/logo.png'
 
